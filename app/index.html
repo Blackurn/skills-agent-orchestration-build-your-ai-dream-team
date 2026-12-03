@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A calm, contributor-friendly overview of project health and activity.">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <p class="eyebrow">Operations overview</p>
+      <h1>Project Pulse</h1>
+      <p class="dashboard-intro">A clear view of what teams are working on, what needs attention, and what is moving forward.</p>
+    </header>
+
+    <section class="projects-section" aria-labelledby="projects-heading">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Team workspace</p>
+          <h2 id="projects-heading">Projects</h2>
+        </div>
+        <p id="project-count" class="project-count" aria-live="polite"></p>
+      </div>
+
+      <div id="dashboard-state" class="dashboard-state" role="status" aria-live="polite">
+        <span class="state-spinner" aria-hidden="true"></span>
+        <span>Loading project updates…</span>
+      </div>
+      <div id="project-grid" class="project-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const projectGrid = document.querySelector("#project-grid");
+    const dashboardState = document.querySelector("#dashboard-state");
+    const projectCount = document.querySelector("#project-count");
+
+    function showState(message, type) {
+      dashboardState.className = "dashboard-state" + (type ? " " + type : "");
+      dashboardState.innerHTML = "";
+      const messageElement = document.createElement("span");
+      messageElement.textContent = message;
+      dashboardState.append(messageElement);
+      dashboardState.hidden = false;
+    }
+
+    function createMetadata(label, value) {
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const detail = document.createElement("dd");
+      detail.textContent = value;
+      return [term, detail];
+    }
+
+    function createProjectCard(project) {
+      const article = document.createElement("article");
+      article.className = "project-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = project.name;
+      article.append(heading);
+
+      const status = document.createElement("p");
+      status.className = "status-badge status-" + project.status.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      status.textContent = "Status: " + project.status;
+      article.append(status);
+
+      const metadata = document.createElement("dl");
+      metadata.className = "project-meta";
+      [
+        createMetadata("Owner", project.owner),
+        createMetadata("Recent activity", project.recentActivity),
+        createMetadata("Priority", project.priority)
+      ].forEach(([term, detail]) => metadata.append(term, detail));
+      article.append(metadata);
+
+      const priority = document.createElement("p");
+      priority.className = "priority-indicator";
+      priority.textContent = "Priority level: " + project.priority;
+      article.append(priority);
+      return article;
+    }
+
+    function renderProjects(data) {
+      if (!data || !Array.isArray(data.projects)) {
+        throw new Error("Project data is missing a projects list.");
+      }
+      const projects = data.projects.filter((project) =>
+        project && ["name", "owner", "status", "recentActivity", "priority"]
+          .every((field) => typeof project[field] === "string" && project[field].trim())
+      );
+      projectGrid.replaceChildren();
+      if (!projects.length) {
+        projectCount.textContent = "";
+        showState("There are no projects to display yet.", "is-empty");
+        return;
+      }
+      projects.forEach((project) => projectGrid.append(createProjectCard(project)));
+      projectCount.textContent = projects.length + (projects.length === 1 ? " project" : " projects");
+      dashboardState.hidden = true;
+    }
+
+    fetch("project-data.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("Project data could not be loaded.");
+        return response.json();
+      })
+      .then(renderProjects)
+      .catch(() => {
+        projectGrid.replaceChildren();
+        projectCount.textContent = "";
+        showState("We couldn’t load project updates. Please try again later.", "is-error");
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Hub",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Published the onboarding checklist and refreshed issue labels.",
+      "priority": "High"
+    },
+    {
+      "name": "API Reliability",
+      "owner": "Jordan Lee",
+      "status": "Needs attention",
+      "recentActivity": "Completed the latency review; retry policy is ready for feedback.",
+      "priority": "Urgent"
+    },
+    {
+      "name": "Design System",
+      "owner": "Avery Chen",
+      "status": "In progress",
+      "recentActivity": "Added accessible form patterns to the component library.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Data Explorer",
+      "owner": "Sam Rivera",
+      "status": "On track",
+      "recentActivity": "Shared the first dashboard prototype with the research group.",
+      "priority": "Low"
+    }
+  ]
+}
